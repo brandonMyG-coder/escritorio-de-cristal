@@ -1,0 +1,5 @@
+# Entorno de Python y temporales
+.venv/
+__pycache__/
+# Cache que Godot regenera solo
+game/.godot/

@@ -1,0 +1,6 @@
+# Librerias de Python del generador de mundo (todas de codigo abierto).
+numpy       # calculo numerico
+shapely     # operaciones con poligonos y lineas
+pyproj      # convertir latitud/longitud a metros
+pillow      # dibujar las imagenes de comprobacion
+requests    # descargas por internet
