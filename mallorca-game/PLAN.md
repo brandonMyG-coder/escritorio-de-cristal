@@ -18,7 +18,7 @@ GTA IV, V y VI. 3D low-poly cartoon, humor negro, con historia, sin online.
 
 ## Estado de la Fase 1
 - [ ] Paso 1. Entorno: Python y librerias listos; falta Godot 4.
-- [x] Paso 2. Datos de OSM de Palma centro en `data/` (falta anadir las tiendas).
+- [x] Paso 2. Datos de OSM de Palma centro en `data/`, con tiendas y locales.
 - [ ] Pasos 3 a 12.
 
 ## Lo que ya sabemos de los datos
