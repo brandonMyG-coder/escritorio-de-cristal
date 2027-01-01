@@ -8,7 +8,7 @@ Estados: CONFIRMADO (comprobado en este proyecto), PROBABLE, INFERIDO, DESCONOCI
 
 | Fuente | Uso | Licencia | Credito obligatorio | Estado |
 |---|---|---|---|---|
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Calles, edificios, costa, parques, lugares | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors | Pendiente de descargar |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Calles, edificios, costa, parques, lugares | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) | © OpenStreetMap contributors | CONFIRMADO, en uso desde 2027-01-01 |
 | [IGN/CNIG, MDT05](https://centrodedescargas.cnig.es/CentroDescargas/) | Relieve | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) | Instituto Geográfico Nacional, CC BY 4.0 | Pendiente (Paso 3) |
 | Overture Maps | Opcional, edificios | ODbL en las capas derivadas de OSM | Por definir | No se usa |
 

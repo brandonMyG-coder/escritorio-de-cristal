@@ -1,25 +1,30 @@
-"""Zona del mapa de la Fase 1 y conversion de coordenadas a metros del juego."""
+"""Zonas del mapa y conversion de coordenadas a metros del juego."""
 from pyproj import Transformer
 
-# Recuadro de Palma centro en grados (WGS84).
-SUR, OESTE, NORTE, ESTE = 39.5530, 2.6160, 39.5790, 2.6580
+# Recuadros en grados (WGS84): sur, oeste, norte, este.
+ZONAS = {
+    "palma": (39.5530, 2.6160, 39.5790, 2.6580),     # Fase 1
+    "mallorca": (39.2500, 2.3000, 39.9800, 3.5000),  # isla entera, con sa Dragonera
+}
+SUR, OESTE, NORTE, ESTE = ZONAS["palma"]
 
 # ETRS89 / UTM 31N: sistema oficial en metros para Baleares.
 CRS_METROS = "EPSG:25831"
 LADO_CHUNK_M = 200
 
-# Lugares que el recuadro debe contener. Coordenadas APROXIMADAS: solo sirven
-# para comprobar la zona, nunca para colocar objetos en el juego.
+# Lugares de referencia, medidos sobre los datos de OpenStreetMap (lat, lon).
 LUGARES = {
-    "La Lonja": (39.5686, 2.6437),
-    "Santa Catalina": (39.5730, 2.6325),
-    "Paseo Maritimo": (39.5625, 2.6300),
-    "Catedral": (39.5674, 2.6483),
-    "Plaza Mayor": (39.5717, 2.6510),
-    "Castillo de Bellver": (39.5637, 2.6193),
+    "La Lonja": (39.56837, 2.64432),
+    "Santa Catalina": (39.57137, 2.63749),
+    "Catedral": (39.56747, 2.64832),
+    "Plaza Mayor": (39.57139, 2.65175),
+    "Castillo de Bellver": (39.56385, 2.61921),
+    "Paseo Maritimo": (39.56482, 2.62846),
 }
 
 _a_utm = Transformer.from_crs("EPSG:4326", CRS_METROS, always_xy=True)
+# Punto (0, 0) del juego. NO CAMBIAR: toda la isla se mide desde aqui, y asi las
+# zonas nuevas encajan con Palma sin mover nada.
 ORIGEN_E, ORIGEN_N = _a_utm.transform((OESTE + ESTE) / 2, (SUR + NORTE) / 2)
 
 

@@ -1,7 +1,8 @@
-"""Descarga de OpenStreetMap solo el recuadro de Palma centro (Overpass API).
+"""Descarga de OpenStreetMap una zona de tools/zona.py (Overpass API).
 
   python tools/descargar_osm.py --contar   solo pregunta cuantos elementos hay
   python tools/descargar_osm.py            descarga y guarda en data/
+  (--zona mallorca para la isla entera; por defecto, palma)
 
 Datos: (c) OpenStreetMap contributors, licencia ODbL 1.0.
 """
@@ -21,7 +22,8 @@ SERVIDORES = [
     "https://overpass.private.coffee/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
 ]
-DESTINO = Path(__file__).resolve().parent.parent / "data" / "palma_osm.json.gz"
+DATA = Path(__file__).resolve().parent.parent / "data"
+DESTINO = DATA / "palma_osm.json.gz"
 LIMITE_MB = 50  # por encima de esto se para: hay que pedir permiso antes
 CABECERAS = {"User-Agent": "osm-bbox-downloader/0.1"}
 
@@ -33,19 +35,19 @@ FILTROS = [
     'way["area:highway"]',
     'way["railway"]',
     'way["natural"="coastline"]',
-    'nwr["natural"~"^(water|wood|scrub|grassland|beach|sand|bare_rock|cliff|tree|tree_row)$"]',
+    'nwr["natural"~"^(water|wood|scrub|grassland|beach|sand|bare_rock|cliff|tree|tree_row|peak)$"]',
     'way["waterway"]',
     'wr["leisure"~"^(park|garden|pitch|playground|marina|swimming_pool|stadium)$"]',
     'wr["landuse"]',
     'wr["man_made"~"^(pier|breakwater|quay|groyne)$"]',
-    'nwr["tourism"]', 'nwr["historic"]', 'nwr["amenity"]',
+    'nwr["tourism"]', 'nwr["historic"]', 'nwr["amenity"]', 'nwr["shop"]',
     'nwr["place"~"^(square|suburb|quarter|neighbourhood)$"]',
     'way["barrier"~"^(wall|city_wall|retaining_wall|hedge)$"]',
 ]
 
 
-def consulta(salida):
-    caja = f"{zona.SUR},{zona.OESTE},{zona.NORTE},{zona.ESTE}"
+def consulta(salida, nombre_zona="palma"):
+    caja = ",".join(map(str, zona.ZONAS[nombre_zona]))
     lineas = "\n".join(f"  {f};" for f in FILTROS)
     return f"[out:json][timeout:180][bbox:{caja}];\n(\n{lineas}\n);\n{salida}"
 
@@ -77,21 +79,24 @@ def pedir(texto):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--contar", action="store_true")
-    if p.parse_args().contar:
-        datos, _, url = pedir(consulta("out count;"))
+    p.add_argument("--zona", choices=zona.ZONAS, default="palma")
+    args = p.parse_args()
+    destino = DATA / f"{args.zona}_osm.json.gz"
+    if args.contar:
+        datos, _, url = pedir(consulta("out count;", args.zona))
         print(url, datos["elements"][0]["tags"])
         return
 
-    datos, peso, url = pedir(consulta("out body;\n>;\nout skel qt;"))
+    datos, peso, url = pedir(consulta("out body;\n>;\nout skel qt;", args.zona))
     if not datos["elements"]:
         sys.exit("La respuesta llego vacia: no se guarda nada.")
-    DESTINO.parent.mkdir(exist_ok=True)
+    destino.parent.mkdir(exist_ok=True)
     # mtime=0: el mismo contenido produce siempre el mismo archivo.
-    DESTINO.write_bytes(gzip.compress(
+    destino.write_bytes(gzip.compress(
         json.dumps(datos, ensure_ascii=False, separators=(",", ":")).encode(), mtime=0))
     print(f"Servidor: {url}")
     print(f"Fecha de los datos: {datos['osm3s']['timestamp_osm_base']}")
-    print(f"Descargado {peso / 1e6:.1f} MB; guardado {DESTINO.stat().st_size / 1e6:.1f} MB en {DESTINO}")
+    print(f"Descargado {peso / 1e6:.1f} MB; guardado {destino.stat().st_size / 1e6:.1f} MB en {destino}")
 
 
 if __name__ == "__main__":
